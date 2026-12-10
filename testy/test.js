@@ -9,24 +9,29 @@ let ok = 0;
 function test(nazwa, fn) { fn(); ok++; console.log("✓", nazwa); }
 
 test("parsowanie i formatowanie kwot", () => {
-  assert.strictEqual(naGrosze("3 883,45"), 388345);
-  assert.strictEqual(naGrosze("-170,84"), -17084);
+  assert.strictEqual(naGrosze("1 234,56"), 123456);
+  assert.strictEqual(naGrosze("-12,34"), -1234);
   assert.strictEqual(naGrosze("12,5"), 1250);
   assert.strictEqual(naGrosze("abc"), null);
-  assert.strictEqual(zlEksport(519850), "5198,50");
+  assert.strictEqual(zlEksport(369000), "3690,00");
+  assert.strictEqual(naProcent("45,45%"), 0.4545);
+  assert.strictEqual(naProcent("0"), null);
+  assert.strictEqual(naProcent("120"), null);
 });
 
-test("leasing – faktura BPS SFC/11/04446/26 (VAT 50%, 34,78%)", () => {
-  const r = obliczLeasing({ netto: 422642, vat: 97208, kapital: 388345, rodzaj: "rata",
-                            odliczenie: 0.5, proporcja: 0.3478 });
-  assert.deepStrictEqual([r.vatOdl, r.odsKoszt, r.kapKup, r.kapNkup], [48604, 38241, 150599, 282406]);
+test("leasing – przykładowa rata (netto 3000, VAT 690, kapitał 2500, VAT 50%, 45,45%)", () => {
+  // VAT 50% = 345,00; nieodliczony 345,00 dzielony 500:2500 -> 57,50 / 287,50
+  // odsetki 500 + 57,50 = 557,50 (KUP); kapitał 2500 + 287,50 = 2787,50 -> KUP 45,45% = 1266,92, NKUP 1520,58
+  const r = obliczLeasing({ netto: 300000, vat: 69000, kapital: 250000, rodzaj: "rata",
+                            odliczenie: 0.5, proporcja: 0.4545 });
+  assert.deepStrictEqual([r.vatOdl, r.odsKoszt, r.kapKup, r.kapNkup], [34500, 55750, 126692, 152058]);
   assert.strictEqual(r.vatOdl + r.odsKoszt + r.kapKup + r.kapNkup, r.brutto);
 });
 
-test("leasing – proporcja z wartości samochodu daje ten sam wynik", () => {
-  const r = obliczLeasing({ netto: 422642, vat: 97208, kapital: 388345, rodzaj: "rata",
-                            odliczenie: 0.5, proporcja: 100000 / 287522.71 });
-  assert.strictEqual(r.kapKup, 150599);
+test("leasing – proporcja z wartości samochodu (100 000 / 220 000)", () => {
+  const r = obliczLeasing({ netto: 300000, vat: 69000, kapital: 250000, rodzaj: "rata",
+                            odliczenie: 0.5, proporcja: 100000 / 220000 });
+  assert.strictEqual(r.kapKup, 126705);   // 2787,50 × 45,4545...% = 1267,05
 });
 
 test("leasing – opłata wstępna, VAT 100%", () => {
@@ -37,7 +42,7 @@ test("leasing – opłata wstępna, VAT 100%", () => {
 
 test("leasing – faktura korygująca (kwoty ujemne) bilansuje się", () => {
   const r = obliczLeasing({ netto: -10000, vat: -2300, kapital: -8000, rodzaj: "rata",
-                            odliczenie: 0.5, proporcja: 0.3478 });
+                            odliczenie: 0.5, proporcja: 0.4545 });
   assert.strictEqual(r.vatOdl + r.odsKoszt + r.kapKup + r.kapNkup, r.brutto);
 });
 

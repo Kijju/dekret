@@ -41,9 +41,9 @@ if (typeof document !== "undefined") (() => {
     const limit = +$("limit").value;
     if (!limit) return { v: 1, opis: "100% (bez limitu)" };
     if ($("sposob").value === "proc") {
-      const g = naGrosze($("proc").value);            // 34,78 -> 3478
-      if (g == null || g <= 0 || g > 10000) return { err: "Podaj proporcję KUP w % (0–100)." };
-      return { v: g / 10000, opis: zl(g) + "%" };
+      const v = naProcent($("proc").value);           // "45,45" lub "45,45%" -> 0.4545
+      if (v == null) return { err: "Podaj proporcję KUP w % (większą od 0, najwyżej 100), np. 45,45." };
+      return { v, opis: String(+(v * 100).toFixed(4)).replace(".", ",") + "%" };
     }
     const w = naGrosze($("wartosc").value);
     if (w == null || w <= 0) return { err: "Podaj wartość samochodu." };

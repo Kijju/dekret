@@ -62,7 +62,7 @@
       <button id="usun">Usuń</button>
     </div>
     <div class="grid">
-      <div><label for="opis">Opis / numer umowy</label><input id="opis" placeholder="np. Leasing BMW X4 BI/DEDO/06816/2023"></div>
+      <div><label for="opis">Opis / numer umowy</label><input id="opis" placeholder="np. Leasing Skoda Superb – umowa UL/2025/0001"></div>
       <div><label for="limit">Limit KUP *</label>
         <select id="limit">
           <option value="100000">100 000 zł – emisja CO₂ ≥ 50 g/km</option>
@@ -76,10 +76,11 @@
           <option value="proc">gotowy procent</option>
         </select></div>
       <div id="boxWartosc"><label for="wartosc">Wartość samochodu (zł) *</label>
-        <input id="wartosc" class="num" inputmode="decimal">
+        <input id="wartosc" class="num" inputmode="decimal" placeholder="np. 220 000,00">
         <div class="hint">wartość przyjęta do limitu – ustal z księgową</div></div>
       <div id="boxProc" class="hidden"><label for="proc">Proporcja KUP (%) *</label>
-        <input id="proc" class="num" inputmode="decimal" placeholder="34,78"></div>
+        <input id="proc" class="num" inputmode="decimal" placeholder="np. 45,50">
+        <div class="hint">np. limit 100 000 / wartość 220 000 = 45,45%</div></div>
       <div><label for="odlicz">Odliczenie VAT *</label>
         <select id="odlicz">
           <option value="50">50% – użytek mieszany</option>

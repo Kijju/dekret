@@ -1,7 +1,7 @@
 /* Wspólne funkcje kwot. Wszystkie wyliczenia w groszach (liczby całkowite),
    żeby uniknąć błędów zaokrągleń liczb zmiennoprzecinkowych. */
 
-/** "3 883,45" / "-170,84" / "3883.45" -> grosze (388345); niepoprawne / puste -> null */
+/** "1 234,56" / "-12,34" / "1234.56" -> grosze (123456); niepoprawne / puste -> null */
 function naGrosze(t) {
   if (t == null) return null;
   t = String(t).replace(/[\s ]/g, "").replace(",", ".");
@@ -11,18 +11,27 @@ function naGrosze(t) {
   return t.startsWith("-") ? -g : g;
 }
 
-/** grosze -> "3 883,45" (spacja nierozdzielająca między tysiącami) */
+/** grosze -> "1 234,56" (spacja nierozdzielająca między tysiącami) */
 function zl(g) {
   const s = g < 0 ? "-" : "", a = Math.abs(g);
   const c = Math.floor(a / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   return s + c + "," + String(a % 100).padStart(2, "0");
 }
 
-/** grosze -> "3 883,45" ze zwykłą spacją (do pól formularza) */
+/** grosze -> "1 234,56" ze zwykłą spacją (do pól formularza) */
 function zlPole(g) { return zl(g).replace(/ /g, " "); }
 
-/** grosze -> "3883,45" bez spacji (do CSV / Excela) */
+/** grosze -> "1234,56" bez spacji (do CSV / Excela) */
 function zlEksport(g) { return zl(g).replace(/ /g, ""); }
+
+/** "45,5" / "45,45%" / "45.4545" -> ułamek 0..1 (np. 0.4545); niepoprawne -> null */
+function naProcent(t) {
+  if (t == null) return null;
+  t = String(t).replace(/[\s\u00a0%]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  const v = parseFloat(t) / 100;
+  return v > 0 && v <= 1 ? v : null;
+}
 
 /** zaokrąglenie połówkowe od zera, do pełnego grosza */
 function zaokr(x) {
