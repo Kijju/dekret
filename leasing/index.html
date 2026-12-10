@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dekret raty leasingu samochodu</title>
+<link rel="stylesheet" href="../wspolne/styl.css">
+</head>
+<body>
+<header>
+  <a class="wstecz" href="../">← wszystkie kalkulatory</a>
+  <h1>Dekret raty leasingu operacyjnego samochodu</h1>
+  <p>Podaj parametry albo wczytaj XML faktury z KSeF – kalkulator wyliczy VAT do odliczenia, KUP i NKUP oraz dekret. Wszystko liczy się w przeglądarce, nic nie jest wysyłane.</p>
+</header>
+
+<main>
+
+  <!-- 1. FAKTURA -->
+  <section class="card">
+    <h2>1. Faktura</h2>
+    <div class="row" style="margin-bottom:12px">
+      <label for="xml" style="margin:0">Wczytaj XML z KSeF (opcjonalnie):</label>
+      <input id="xml" type="file" accept=".xml,text/xml" style="max-width:320px">
+    </div>
+    <div class="grid">
+      <div><label for="numer">Numer faktury</label><input id="numer"></div>
+      <div><label for="data">Data</label><input id="data" type="date"></div>
+      <div><label for="sprzedawca">Leasingodawca</label><input id="sprzedawca"></div>
+      <div><label for="netto">Netto faktury (zł) *</label><input id="netto" class="num" inputmode="decimal"></div>
+      <div><label for="vat">VAT faktury (zł) *</label><input id="vat" class="num" inputmode="decimal">
+        <div class="hint"><a href="#" id="vat23">wylicz 23% od netto</a></div></div>
+      <div><label for="brutto">Brutto</label><input id="brutto" class="num" readonly></div>
+    </div>
+    <div id="pozycje" class="pozycje hidden"></div>
+  </section>
+
+  <!-- 2. RATA -->
+  <section class="card">
+    <h2>2. Rodzaj i podział raty</h2>
+    <div class="grid">
+      <div><label for="rodzaj">Rodzaj dokumentu *</label>
+        <select id="rodzaj">
+          <option value="rata">Rata (kapitał + odsetki)</option>
+          <option value="wstepna">Opłata wstępna (w całości kapitał)</option>
+          <option value="inna">Inna opłata (w całości KUP, bez limitu)</option>
+        </select></div>
+      <div id="boxKapital"><label for="kapital">Część kapitałowa NETTO (zł) *</label>
+        <input id="kapital" class="num" inputmode="decimal">
+        <div class="hint">z faktury albo harmonogramu spłat</div></div>
+      <div id="boxOdsetki"><label for="odsetki">Część odsetkowa NETTO</label>
+        <input id="odsetki" class="num" readonly>
+        <div class="hint">= netto − kapitał (z korektami odsetek)</div></div>
+    </div>
+  </section>
+
+  <!-- 3. UMOWA -->
+  <section class="card">
+    <h2>3. Umowa i samochód</h2>
+    <div class="row" style="margin-bottom:12px">
+      <select id="umowa" style="max-width:340px"><option value="">— zapisane umowy —</option></select>
+      <button id="zapisz">Zapisz umowę</button>
+      <button id="usun">Usuń</button>
+    </div>
+    <div class="grid">
+      <div><label for="opis">Opis / numer umowy</label><input id="opis" placeholder="np. Leasing BMW X4 BI/DEDO/06816/2023"></div>
+      <div><label for="limit">Limit KUP *</label>
+        <select id="limit">
+          <option value="100000">100 000 zł – emisja CO₂ ≥ 50 g/km</option>
+          <option value="150000">150 000 zł – emisja &lt; 50 g/km</option>
+          <option value="225000">225 000 zł – elektryczny / wodorowy</option>
+          <option value="0">bez limitu (np. nie samochód osobowy)</option>
+        </select></div>
+      <div id="boxSposob"><label for="sposob">Proporcję podam jako *</label>
+        <select id="sposob">
+          <option value="wartosc">wartość samochodu</option>
+          <option value="proc">gotowy procent</option>
+        </select></div>
+      <div id="boxWartosc"><label for="wartosc">Wartość samochodu (zł) *</label>
+        <input id="wartosc" class="num" inputmode="decimal">
+        <div class="hint">wartość przyjęta do limitu – ustal z księgową</div></div>
+      <div id="boxProc" class="hidden"><label for="proc">Proporcja KUP (%) *</label>
+        <input id="proc" class="num" inputmode="decimal" placeholder="34,78"></div>
+      <div><label for="odlicz">Odliczenie VAT *</label>
+        <select id="odlicz">
+          <option value="50">50% – użytek mieszany</option>
+          <option value="100">100% – tylko działalność (VAT-26)</option>
+          <option value="0">0% – brak odliczenia</option>
+        </select></div>
+    </div>
+
+    <h2 style="margin-top:16px">Konta</h2>
+    <div class="grid">
+      <div><label for="kVat">VAT naliczony</label><input id="kVat" value="221"></div>
+      <div><label for="kOds">Odsetki / opłata (KUP)</label><input id="kOds" value="402"></div>
+      <div><label for="kKapKup">Kapitał (KUP)</label><input id="kKapKup" value="402"></div>
+      <div><label for="kKapNkup">Kapitał (NKUP)</label><input id="kKapNkup" value="402-NKUP"></div>
+      <div><label for="kRoz">Rozrachunki z leasingodawcą</label><input id="kRoz" value="202-x"></div>
+    </div>
+  </section>
+
+  <!-- 4. WYNIK -->
+  <section class="card">
+    <h2>4. Dekret</h2>
+    <div id="komunikat"></div>
+    <table id="tabela" class="hidden">
+      <thead><tr><th>Strona</th><th>Konto</th><th style="text-align:right">Wn</th><th style="text-align:right">Ma</th><th>Opis</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="2">Razem</td><td class="kw" id="sumWn"></td><td class="kw" id="sumMa"></td><td></td></tr></tfoot>
+    </table>
+    <div id="podsumowanie" class="sum hidden"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="kopiuj" class="primary" disabled>Kopiuj do Excela</button>
+      <button id="csv" disabled>Pobierz CSV</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Zasady: VAT odliczany w podanym procencie; nieodliczony VAT powiększa koszt i dzielony jest proporcjonalnie między kapitał i odsetki;
+  odsetki w całości KUP; kapitał w KUP w proporcji limit / wartość samochodu, reszta NKUP. Limit 75% przy użytku mieszanym
+  nie dotyczy rat leasingu (tylko kosztów eksploatacji). Kalkulator pomocniczy – nie zastępuje decyzji księgowego.
+</footer>
+
+<script src="../wspolne/kwoty.js"></script>
+<script src="../wspolne/ksef.js"></script>
+<script src="leasing.js"></script>
+</body>
+</html>
