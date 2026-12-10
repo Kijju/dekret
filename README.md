@@ -23,7 +23,7 @@ Wszystko działa w przeglądarce, a dane faktur nie są nigdzie wysyłane.
 index.html          menu z listą kalkulatorów
 leasing/            kalkulator raty leasingu
 wspolne/
-  kwoty.js          kwoty w groszach, zaokrąglenia, formatowanie, eksport CSV/Excel, localStorage
+  kwoty.js          kwoty w groszach, zaokrąglenia, formatowanie, eksport CSV/Excel
   ksef.js           odczyt faktury XML FA(3) z KSeF
   styl.css          wspólny wygląd
 testy/

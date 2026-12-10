@@ -33,8 +33,6 @@ if (typeof document !== "undefined") (() => {
   const $ = id => document.getElementById(id);
   const POLA = ["numer","data","sprzedawca","netto","vat","rodzaj","kapital","opis","limit","sposob",
                 "wartosc","proc","odlicz","kVat","kOds","kKapKup","kKapNkup","kRoz"];
-  const POLA_UMOWY = ["opis","limit","sposob","wartosc","proc","odlicz","kVat","kOds","kKapKup","kKapNkup","kRoz"];
-  const KLUCZ_UMOWY = "dekret.leasing.umowy", KLUCZ_STANU = "dekret.leasing.stan";
   let dekret = null;
 
   function proporcja() {
@@ -77,7 +75,6 @@ if (typeof document !== "undefined") (() => {
     if (prop.err) bledy.push(prop.err);
 
     pokaz(bledy, netto, vat, kapital, prop);
-    pamiec.zapisz(KLUCZ_STANU, Object.fromEntries(POLA.map(k => [k, $(k).value])));
   }
 
   function pokaz(bledy, netto, vat, kapital, prop) {
@@ -143,11 +140,6 @@ if (typeof document !== "undefined") (() => {
     box.textContent = [...f.pozycje.map(p => "• " + p.opis),
                        ...f.dodatkowe.map(d => d.klucz + ": " + d.wartosc)].join("\n");
     box.classList.toggle("hidden", !box.textContent);
-    // dobierz zapisaną umowę po numerze umowy występującym w treści faktury
-    for (const [nazwa, u] of Object.entries(pamiec.wczytaj(KLUCZ_UMOWY, {}))) {
-      const numery = (u.opis || "").match(/[A-Z0-9][A-Z0-9\/\-.]{5,}/gi) || [];
-      if (numery.some(n => f.tresc.includes(n))) { wczytajUmowe(nazwa); $("umowa").value = nazwa; break; }
-    }
     przelicz();
     if (!f.bruttoZgodne)
       $("komunikat").insertAdjacentHTML("afterbegin",
@@ -161,34 +153,7 @@ if (typeof document !== "undefined") (() => {
     if (n != null) { $("vat").value = zlPole(zaokr(n * 0.23)); przelicz(); }
   };
 
-  /* ---- zapisane umowy ---- */
-  function odswiezListe() {
-    const sel = $("umowa"), akt = sel.value;
-    sel.innerHTML = '<option value="">— zapisane umowy —</option>' +
-      Object.keys(pamiec.wczytaj(KLUCZ_UMOWY, {})).sort().map(n => `<option>${esc(n)}</option>`).join("");
-    sel.value = akt;
-  }
-  function wczytajUmowe(n) {
-    const u = pamiec.wczytaj(KLUCZ_UMOWY, {})[n]; if (!u) return;
-    POLA_UMOWY.forEach(k => { if (u[k] != null) $(k).value = u[k]; });
-  }
-  $("zapisz").onclick = () => {
-    const n = prompt("Nazwa umowy:", $("opis").value.trim() || "Umowa leasingu");
-    if (!n) return;
-    const umowy = pamiec.wczytaj(KLUCZ_UMOWY, {});
-    umowy[n] = Object.fromEntries(POLA_UMOWY.map(k => [k, $(k).value]));
-    pamiec.zapisz(KLUCZ_UMOWY, umowy); odswiezListe(); $("umowa").value = n;
-  };
-  $("usun").onclick = () => {
-    const n = $("umowa").value; if (!n || !confirm(`Usunąć umowę „${n}”?`)) return;
-    const umowy = pamiec.wczytaj(KLUCZ_UMOWY, {}); delete umowy[n];
-    pamiec.zapisz(KLUCZ_UMOWY, umowy); odswiezListe();
-  };
-  $("umowa").onchange = e => { wczytajUmowe(e.target.value); przelicz(); };
-
   /* ---- start ---- */
-  const stan = pamiec.wczytaj(KLUCZ_STANU, null);
-  if (stan) POLA.forEach(k => { if (stan[k] != null) $(k).value = stan[k]; });
   POLA.forEach(k => { $(k).addEventListener("input", przelicz); $(k).addEventListener("change", przelicz); });
-  odswiezListe(); przelicz();
+  przelicz();
 })();
