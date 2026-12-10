@@ -43,3 +43,8 @@ Settings → Pages → **Deploy from a branch** → gałąź `main`, folder `/ (
 Adres strony: `https://kijju.github.io/dekret/`
 
 Kalkulatory pomocnicze – nie zastępują decyzji księgowego.
+
+### Wersjonowanie plików
+
+Linki do `.js` i `.css` mają dopisek `?v=RRRRMMDDGGMM`. Po każdej zmianie podbij ten numer,
+żeby przeglądarki pobrały nową wersję zamiast starej z pamięci podręcznej.
